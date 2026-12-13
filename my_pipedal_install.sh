@@ -68,6 +68,13 @@ MEM_MB=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
 
 echo "== 2. Source: $DIR ($BRANCH)"
 if [ -d "$DIR/.git" ]; then
+  # npm (node 24+) writes its script approvals into vite/package.json; that generated
+  # change would block git pull, so it is thrown away (it is redone in step 3).
+  if git -C "$DIR" diff --quiet -- vite/package.json; then :; \
+  elif [ -z "$(git -C "$DIR" diff -U0 -- vite/package.json | grep '^[-+] ' | grep -v '"esbuild@')" ]; then
+    echo "Discarding the generated esbuild approval change in vite/package.json"
+    git -C "$DIR" checkout -- vite/package.json
+  fi
   git -C "$DIR" fetch origin "$BRANCH"
   git -C "$DIR" checkout "$BRANCH"
   git -C "$DIR" pull --ff-only origin "$BRANCH"
@@ -80,6 +87,9 @@ git submodule update --init --recursive
 
 echo "== 3. React dependencies"
 ./react-config
+if [ "$NODE_MAJOR" -ge 24 ] && [ -f vite/package-lock.json ]; then
+  (cd vite && npm approve-scripts esbuild >/dev/null 2>&1) || true
+fi
 
 echo "== 4. Build (takes a long time; --continue resumes an interrupted build)"
 if [ $CONT -eq 1 ] && [ -d build ]; then ./build-prod.sh --continue; else ./build-prod.sh; fi
