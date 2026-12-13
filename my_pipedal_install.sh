@@ -92,6 +92,11 @@ if [ "$NODE_MAJOR" -ge 24 ] && [ -f vite/package-lock.json ]; then
 fi
 
 echo "== 4. Build (takes a long time; --continue resumes an interrupted build)"
+# a build folder made in another location (the repository was moved) cannot be continued
+if [ $CONT -eq 1 ] && [ -f build/CMakeCache.txt ] && ! grep -q "^CMAKE_HOME_DIRECTORY:INTERNAL=$DIR\$" build/CMakeCache.txt; then
+  echo "The build folder was made in another location; starting a full build instead."
+  CONT=0
+fi
 if [ $CONT -eq 1 ] && [ -d build ]; then ./build-prod.sh --continue; else ./build-prod.sh; fi
 
 echo "== 5. Install the package"
