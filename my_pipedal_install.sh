@@ -9,12 +9,17 @@
 #   ./my_pipedal_install.sh --no-dsi      ... without the kiosk, no question
 #   ./my_pipedal_install.sh --continue    continue an interrupted build (keeps the build folder)
 #   PIPEDAL_DIR=/other/path ./my_pipedal_install.sh    use another source folder
-# Default source folder: ~/git/pipedal
+# Source folder: the repository this script is in; when run from elsewhere: ~/git/maarthome/pipedal
 set -euo pipefail
 
 REPO_URL="https://github.com/maarthome/pipedal"
 BRANCH="my_mods"
-DIR="${PIPEDAL_DIR:-$HOME/git/pipedal}"
+HERE="$(dirname "$(readlink -f "$0")")"
+if [ -z "${PIPEDAL_DIR:-}" ] && [ -d "$HERE/.git" ] && [ -f "$HERE/build-prod.sh" ]; then
+  DIR="$HERE"                         # run from inside the clone: use that clone
+else
+  DIR="${PIPEDAL_DIR:-$HOME/git/maarthome/pipedal}"
+fi
 DSI=ask; CONT=0
 for a in "$@"; do
   case "$a" in

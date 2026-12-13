@@ -21,7 +21,7 @@ The small-screen changes apply only when the browser window is shorter than 500 
 ## Install
 
 ```bash
-mkdir -p ~/git && cd ~/git
+mkdir -p ~/git/maarthome && cd ~/git/maarthome
 git clone --recurse-submodules https://github.com/maarthome/pipedal
 cd pipedal
 ./my_pipedal_install.sh
@@ -32,7 +32,7 @@ my_pipedal_install.sh installs the build tools and libraries, repairs a broken K
 ## Start and stop by hand (nothing starts at boot)
 
 ```bash
-cd ~/git/pipedal
+cd ~/git/maarthome/pipedal
 ./pipedal-start.sh # PiPedal services, then X + Chromium on the touchscreen
 ./pipedal-stop.sh # Chromium + X, then the PiPedal services
 ./pipedal-run.sh status # services (running / at boot), web server, installed UI, kiosk
@@ -105,7 +105,7 @@ AppThemed.tsx, JackStatusView.tsx, MainPage.tsx, PedalboardView.tsx, PluginContr
 
 # 4. Changing the interface
 
-**Procedure:** edit the files in ~/git/pipedal/vite/src, then in ~/git/pipedal/vite run NODE_OPTIONS=--max-old-space-size=2048 ./build.sh and sudo rm -rf /etc/pipedal/react/assets && sudo cp -r dist/\* /etc/pipedal/react/, test, and commit and push the source with git.
+**Procedure:** edit the files in ~/git/maarthome/pipedal/vite/src, then in ~/git/maarthome/pipedal/vite run NODE_OPTIONS=--max-old-space-size=2048 ./build.sh and sudo rm -rf /etc/pipedal/react/assets && sudo cp -r dist/\* /etc/pipedal/react/, test, and commit and push the source with git.
 
 Do not run npm audit fix; it can change package versions and break the build. A full rebuild with ./my_pipedal_install.sh --continue also works, but takes longer.
 
