@@ -40,6 +40,16 @@ cd ~/git/maarthome/pipedal
 
 Starting takes about 30 seconds, because PiPedal scans all LV2 plugins before its web server answers; the screen is started after that. The scripts are used from the repository folder and can be run over SSH. When the kiosk stops, the login prompt returns on the touchscreen.
 
+## Headless use and switching the screen off
+
+```bash
+./pipedal-run.sh restart-pipedal # only the PiPedal services, no kiosk; use http://raspberrypi/ from a phone or PC
+./pipedal-screen-off.sh # backlight off
+./pipedal-screen-on.sh # backlight on again
+```
+
+The scripts switch the backlight through /sys/class/backlight. If the display offers no switchable backlight, screen-off only blanks the text console.
+
 ## What manual-mode sets up (run once)
 
 - Installs xserver-xorg, xinit, x11-xserver-utils and chromium; creates ~/.xserverrc (no blanking, no mouse pointer) if it does not exist.
