@@ -13,6 +13,7 @@
 #   pipedal-run.sh autostart on|off   PiPedal services at boot (manual-mode switches this off)
 set -u
 
+HERE="$(dirname "$(readlink -f "$0")")"
 UNIT=/etc/systemd/system/pipedal-kiosk.service
 AUTOLOGIN=/etc/systemd/system/getty@tty1.service.d/autologin.conf
 STATE="$HOME/.pipedal-autostart"
@@ -61,8 +62,8 @@ StandardOutput=journal
 StandardError=journal
 UtmpIdentifier=tty1
 UtmpMode=user
-ExecStart=/usr/bin/startx /usr/bin/chromium --kiosk --no-sandbox --noerrdialogs --disable-infobars --incognito $CHROMIUM_FLAGS http://localhost -- -nocursor
-ExecStop=-/usr/bin/pkill -TERM -x chromium
+ExecStart=/usr/bin/startx $HERE/kiosk-session.sh $CHROMIUM_FLAGS -- -nocursor
+ExecStop=-/usr/bin/pkill -TERM -u $USER -x chromium
 TimeoutStopSec=8
 KillMode=control-group
 ExecStopPost=-+/bin/systemctl --no-block start getty@tty1.service
@@ -92,7 +93,8 @@ autostart() {
 
 manual_mode() {
   echo "== Packages for the kiosk"
-  sudo apt install -y xserver-xorg xinit x11-xserver-utils chromium
+  sudo apt install -y xserver-xorg xinit x11-xserver-utils chromium \
+      openbox onboard at-spi2-core dbus-bin gsettings-desktop-schemas   # window manager + on-screen keyboard
   echo "== X server options (no screen blanking, no mouse pointer)"
   if [ ! -f "$HOME/.xserverrc" ]; then
     printf '#!/bin/sh\nexec /usr/bin/X -s 0 -dpms -nocursor "$@"\n' > "$HOME/.xserverrc"; chmod +x "$HOME/.xserverrc"

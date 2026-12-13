@@ -40,6 +40,10 @@ cd ~/git/maarthome/pipedal
 
 Starting takes about 30 seconds, because PiPedal scans all LV2 plugins before its web server answers; the screen is started after that. The scripts are used from the repository folder and can be run over SSH. When the kiosk stops, the login prompt returns on the touchscreen.
 
+## On-screen keyboard
+
+The kiosk runs the on-screen keyboard onboard. It appears when a text or value field is tapped and moves away from that field so it does not cover it ("prevent occlusion"). The kiosk session is kiosk-session.sh in the repository root; it starts a D-Bus session, the accessibility bus, the window manager openbox, onboard and Chromium. The packages are installed by ./pipedal-run.sh manual-mode.
+
 ## Headless use and switching the screen off
 
 ```bash
@@ -52,13 +56,13 @@ The scripts switch the backlight through /sys/class/backlight. Stopping the kios
 
 ## What manual-mode sets up (run once)
 
-- Installs xserver-xorg, xinit, x11-xserver-utils and chromium; creates ~/.xserverrc (no blanking, no mouse pointer) if it does not exist.
+- Installs xserver-xorg, xinit, x11-xserver-utils, chromium, openbox, onboard and at-spi2-core; creates ~/.xserverrc (no blanking, no mouse pointer) if it does not exist.
 
 - Disables the PiPedal services at boot (the list is remembered in ~/.pipedal-autostart; ./pipedal-run.sh autostart on restores it).
 
 - Switches off a console autologin from an earlier autostart kiosk setup, if present (saved as autologin.conf.off) and removes the startx block from ~/.bash_profile (backup ~/bash_profile.manual.bak).
 
-- Creates /etc/systemd/system/pipedal-kiosk.service (startx with Chromium in kiosk mode on tty1). It is never enabled, so it only runs after a start.
+- Creates /etc/systemd/system/pipedal-kiosk.service (startx with kiosk-session.sh on tty1: keyboard + Chromium in kiosk mode). It is never enabled, so it only runs after a start.
 
 ## Other commands
 
