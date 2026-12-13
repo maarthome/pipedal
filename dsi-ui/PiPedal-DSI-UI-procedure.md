@@ -44,11 +44,11 @@ Starting takes about 30 seconds, because PiPedal scans all LV2 plugins before it
 
 ```bash
 ./pipedal-run.sh restart-pipedal # only the PiPedal services, no kiosk; use http://raspberrypi/ from a phone or PC
-./pipedal-screen-off.sh # backlight off
-./pipedal-screen-on.sh # backlight on again
+./pipedal-screen-off.sh # stop the kiosk (Chromium + X) and switch the backlight off; PiPedal keeps running
+./pipedal-screen-on.sh # backlight on, and the kiosk again if PiPedal runs
 ```
 
-The scripts switch the backlight through /sys/class/backlight. If the display offers no switchable backlight, screen-off only blanks the text console.
+The scripts switch the backlight through /sys/class/backlight. Stopping the kiosk frees the CPU time and memory that Chromium uses. If the display offers no switchable backlight, screen-off blanks the text console instead.
 
 ## What manual-mode sets up (run once)
 
